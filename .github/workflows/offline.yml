@@ -1,0 +1,26 @@
+name: Synthetic offline benchmark tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile sources
+        run: python -m compileall -q experiments
+      - name: V10.1.2 regression
+        working-directory: experiments/v10.1.2
+        run: python -X utf8 -m unittest -v test_v1012
+      - name: V10.1.3 scope and gate regression
+        working-directory: experiments/v10.1.3
+        run: python -X utf8 -m unittest -v test_v1013
